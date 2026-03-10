@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI PDF Chatbot — Project Overview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    min-height: 100vh;
+  }
+
+  /* ─── Header ─── */
+  .hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 48px 40px;
+    text-align: center;
+  }
+  .hero-icon { font-size: 3.5rem; margin-bottom: 12px; }
+  .hero h1 { font-size: 2.4rem; font-weight: 800; color: white; }
+  .hero p { font-size: 1.05rem; color: rgba(255,255,255,0.88); margin-top: 8px; }
+  .badge-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .badge {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  /* ─── Body ─── */
+  .content { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+  /* ─── Section titles ─── */
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #a78bfa;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ─── Cards ─── */
+  .card-grid { display: grid; gap: 16px; margin-bottom: 40px; }
+  .card-grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .card-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background: #1e2035;
+    border: 1px solid #2d2f45;
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .card p, .card li { font-size: 0.88rem; color: #94a3b8; line-height: 1.65; }
+  .card ul { padding-left: 18px; }
+  .card li { margin-bottom: 4px; }
+
+  /* ─── RAG Flow ─── */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: #1e2035;
+    border: 1px solid #2d2f45;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 40px;
+    overflow-x: auto;
+  }
+  .flow-step {
+    flex: 1;
+    min-width: 130px;
+    text-align: center;
+    padding: 16px 10px;
+    background: #161829;
+    border-radius: 12px;
+    border: 1px solid #2d2f45;
+  }
+  .flow-step .icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .flow-step .label { font-size: 0.78rem; font-weight: 700; color: #a78bfa; text-transform: uppercase; }
+  .flow-step .desc { font-size: 0.75rem; color: #64748b; margin-top: 4px; }
+  .flow-arrow {
+    color: #4a5568;
+    font-size: 1.5rem;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  /* ─── File structure ─── */
+  .file-tree {
+    background: #161829;
+    border: 1px solid #2d2f45;
+    border-radius: 14px;
+    padding: 24px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.88rem;
+    color: #94a3b8;
+    line-height: 2;
+    margin-bottom: 40px;
+  }
+  .file-tree .folder { color: #60a5fa; font-weight: 700; }
+  .file-tree .file-name { color: #34d399; }
+  .file-tree .comment { color: #4a5568; font-style: italic; }
+
+  /* ─── UI Mockup ─── */
+  .mockup {
+    background: #1e2035;
+    border: 1px solid #2d2f45;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+  .mockup-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mockup-header .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #27c93f; }
+  .mockup-header .title { color: white; font-weight: 700; margin-left: 8px; font-size: 0.95rem; }
+  .mockup-body {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    height: 420px;
+  }
+  .mockup-sidebar {
+    background: #161829;
+    border-right: 1px solid #2d2f45;
+    padding: 16px;
+  }
+  .mockup-sidebar h4 { color: #a78bfa; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
+  .sidebar-item {
+    background: #1e2035;
+    border: 1px solid #2d2f45;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+  .sidebar-item.active { border-color: #667eea; color: #a5b4fc; }
+  .api-input {
+    background: #0f1117;
+    border: 1px solid #667eea;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    color: #6b7280;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  .process-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 0;
+    width: 100%;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mockup-chat {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    background: #0f1117;
+  }
+  .chat-msg-user {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 16px 16px 4px 16px;
+    max-width: 70%;
+    align-self: flex-end;
+    font-size: 0.83rem;
+    margin-left: auto;
+  }
+  .chat-msg-ai {
+    background: #1e2035;
+    border: 1px solid #2d2f45;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    border-radius: 16px 16px 16px 4px;
+    max-width: 82%;
+    font-size: 0.83rem;
+    line-height: 1.55;
+  }
+  .chat-label { font-size: 0.68rem; color: #4a5568; margin-bottom: 4px; text-transform: uppercase; font-weight: 700; }
+  .action-bar {
+    padding: 12px 16px;
+    background: #161829;
+    border-top: 1px solid #2d2f45;
+    grid-column: 2;
+    display: flex;
+    gap: 8px;
+  }
+  .action-btn {
+    background: #1e2035;
+    border: 1px solid #2d2f45;
+    color: #94a3b8;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+
+  /* ─── Divider ─── */
+  .divider { border: none; border-top: 1px solid #2d2f45; margin: 32px 0; }
+
+  @media (max-width: 700px) {
+    .card-grid-2, .card-grid-3, .card-grid-4 { grid-template-columns: 1fr; }
+    .mockup-body { grid-template-columns: 1fr; }
+    .mockup-sidebar { display: none; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-icon">📄</div>
+  <h1>AI PDF Chatbot</h1>
+  <p>B.Tech Final Year Generative AI Project — Full-Stack RAG Application</p>
+  <div class="badge-row">
+    <span class="badge">🐍 Python</span>
+    <span class="badge">⚡ Streamlit</span>
+    <span class="badge">🔗 LangChain</span>
+    <span class="badge">🗄 FAISS</span>
+    <span class="badge">🤖 OpenAI GPT</span>
+    <span class="badge">📄 PyPDF</span>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- UI MOCKUP -->
+  <p class="section-title">🖥 Application Preview</p>
+  <div class="mockup">
+    <div class="mockup-header">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="title">📄 AI PDF Chatbot — localhost:8501</span>
+    </div>
+    <div style="display:grid; grid-template-columns:260px 1fr; height:420px;">
+      <!-- Sidebar -->
+      <div class="mockup-sidebar">
+        <h4>🔑 API Key</h4>
+        <div class="api-input">sk-••••••••••••••••••••</div>
+        <div style="font-size:0.7rem; color:#4ade80; margin-bottom:12px;">✓ API Key Set</div>
+        <h4>📁 Upload Document</h4>
+        <div class="sidebar-item active">📎 research_paper.pdf (342 KB)</div>
+        <button class="process-btn" style="margin-top:4px;">⚡ Process Document</button>
+        <div style="margin-top:14px; padding:10px; background:#1a3a2a; border-radius:8px; border:1px solid #166534;">
+          <div style="font-size:0.7rem; color:#4ade80; font-weight:700; margin-bottom:6px;">✅ Document Ready</div>
+          <div style="font-size:0.72rem; color:#94a3b8;">🧩 Chunks: 48<br>💬 Messages: 3<br>🗃 DB: FAISS</div>
+        </div>
+      </div>
+      <!-- Chat area -->
+      <div style="display:flex; flex-direction:column; background:#0f1117;">
+        <div style="padding:10px 14px; background:#1e2035; border-bottom:1px solid #2d2f45; display:flex; gap:8px;">
+          <button class="action-btn">📝 Summarize</button>
+          <button class="action-btn">🎯 Key Points</button>
+          <button class="action-btn">🏷 Topics</button>
+          <button class="action-btn" style="margin-left:auto;">🗑 Clear</button>
+        </div>
+        <div class="mockup-chat" style="flex:1; padding:16px; display:flex; flex-direction:column; gap:14px; overflow-y:auto;">
+          <div>
+            <div class="chat-label" style="text-align:right; color:#a78bfa;">You</div>
+            <div class="chat-msg-user">What is the main objective of this research paper?</div>
+          </div>
+          <div>
+            <div class="chat-label" style="color:#60a5fa;">🤖 AI Assistant</div>
+            <div class="chat-msg-ai">Based on the document, the main objective is to investigate the application of transformer-based architectures for real-time natural language understanding tasks, with a focus on reducing inference latency while maintaining accuracy benchmarks...</div>
+          </div>
+          <div>
+            <div class="chat-label" style="text-align:right; color:#a78bfa;">You</div>
+            <div class="chat-msg-user">What datasets were used in the experiments?</div>
+          </div>
+        </div>
+        <div style="padding:10px 14px; background:#161829; border-top:1px solid #2d2f45; display:flex; gap:8px;">
+          <div style="flex:1; background:#1e2035; border:1px solid #2d2f45; border-radius:8px; padding:9px 12px; font-size:0.82rem; color:#4a5568;">Ask a question about your document...</div>
+          <button style="background:linear-gradient(135deg,#667eea,#764ba2); color:white; border:none; border-radius:8px; padding:9px 16px; font-size:0.82rem; font-weight:700; cursor:pointer;">Send ➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RAG FLOW -->
+  <p class="section-title">🔄 RAG Pipeline Flow</p>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="icon">📄</div>
+      <div class="label">PDF Upload</div>
+      <div class="desc">User uploads PDF via Streamlit</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">✂️</div>
+      <div class="label">Text Chunks</div>
+      <div class="desc">PyPDF extraction + RecursiveTextSplitter</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🔢</div>
+      <div class="label">Embeddings</div>
+      <div class="desc">OpenAI text-embedding-ada-002</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🗄</div>
+      <div class="label">FAISS Index</div>
+      <div class="desc">Vector similarity storage</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🔍</div>
+      <div class="label">Retrieval</div>
+      <div class="desc">Top-K nearest chunks for query</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">🤖</div>
+      <div class="label">GPT-3.5</div>
+      <div class="desc">Generates grounded answer</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="icon">💬</div>
+      <div class="label">Response</div>
+      <div class="desc">Displayed in chat UI</div>
+    </div>
+  </div>
+
+  <!-- FILE STRUCTURE -->
+  <p class="section-title">📁 Project Structure</p>
+  <div class="file-tree">
+    <span class="folder">pdf_chatbot/</span><br>
+    &nbsp;&nbsp;│<br>
+    &nbsp;&nbsp;├── <span class="file-name">app.py</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">← Streamlit UI, session state, chat interface</span><br>
+    &nbsp;&nbsp;├── <span class="file-name">pdf_processor.py</span>&nbsp;&nbsp;&nbsp;<span class="comment">← PyPDF extraction + LangChain text splitter</span><br>
+    &nbsp;&nbsp;├── <span class="file-name">vector_store.py</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">← FAISS index + OpenAI embeddings wrapper</span><br>
+    &nbsp;&nbsp;├── <span class="file-name">rag_pipeline.py</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">← RetrievalQA chains + prompt templates</span><br>
+    &nbsp;&nbsp;├── <span class="file-name">requirements.txt</span>&nbsp;&nbsp;&nbsp;<span class="comment">← All Python dependencies</span><br>
+    &nbsp;&nbsp;├── <span class="file-name">.env.example</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">← Environment variable template</span><br>
+    &nbsp;&nbsp;└── <span class="file-name">README.md</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">← Full documentation</span>
+  </div>
+
+  <!-- FEATURES -->
+  <p class="section-title">✨ Features</p>
+  <div class="card-grid card-grid-2" style="margin-bottom:40px;">
+    <div class="card">
+      <h3>🖥 Frontend (Streamlit)</h3>
+      <ul>
+        <li>Drag & drop PDF upload with file info</li>
+        <li>One-click document processing with progress bar</li>
+        <li>ChatGPT-style bubble UI</li>
+        <li>Persistent chat history per session</li>
+        <li>Suggested starter questions</li>
+        <li>Toggle to reveal source chunks</li>
+        <li>One-click Summary, Key Points, Topics</li>
+        <li>Dark mode, responsive layout</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>⚙️ Backend (RAG Engine)</h3>
+      <ul>
+        <li>PyPDF text extraction with page labels</li>
+        <li>Recursive character text splitting (1000 / 200)</li>
+        <li>OpenAI text-embedding-ada-002 embeddings</li>
+        <li>FAISS similarity search index</li>
+        <li>LangChain RetrievalQA with custom prompts</li>
+        <li>GPT-3.5-turbo generation (temperature 0)</li>
+        <li>Source document attribution</li>
+        <li>Modular, well-commented code</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SETUP STEPS -->
+  <p class="section-title">🚀 Quick Start</p>
+  <div class="card-grid card-grid-4" style="margin-bottom:40px;">
+    <div class="card" style="border-top: 3px solid #667eea;">
+      <h3 style="color:#667eea;">① Install</h3>
+      <p><code style="color:#34d399; font-size:0.82rem;">pip install -r requirements.txt</code></p>
+    </div>
+    <div class="card" style="border-top: 3px solid #764ba2;">
+      <h3 style="color:#764ba2;">② API Key</h3>
+      <p>Set <code style="color:#34d399; font-size:0.82rem;">OPENAI_API_KEY</code> as env var, in <code style="color:#34d399;">.env</code>, or paste in sidebar</p>
+    </div>
+    <div class="card" style="border-top: 3px solid #f59e0b;">
+      <h3 style="color:#f59e0b;">③ Run</h3>
+      <p><code style="color:#34d399; font-size:0.82rem;">streamlit run app.py</code></p>
+    </div>
+    <div class="card" style="border-top: 3px solid #10b981;">
+      <h3 style="color:#10b981;">④ Chat!</h3>
+      <p>Upload a PDF → Process → Ask questions 🎉</p>
+    </div>
+  </div>
+
+  <!-- TECH STACK -->
+  <p class="section-title">🛠 Technology Stack</p>
+  <div class="card-grid card-grid-3">
+    <div class="card">
+      <h3>🐍 Python</h3>
+      <p>Core programming language. Clean, modular OOP design across 4 files.</p>
+    </div>
+    <div class="card">
+      <h3>⚡ Streamlit</h3>
+      <p>Rapid UI framework for ML/AI apps. Session state, widgets, layout, custom CSS.</p>
+    </div>
+    <div class="card">
+      <h3>🔗 LangChain</h3>
+      <p>RAG orchestration. RetrievalQA chains, prompt templates, text splitters.</p>
+    </div>
+    <div class="card">
+      <h3>🗄 FAISS</h3>
+      <p>Facebook AI Similarity Search. In-memory vector index for millisecond retrieval.</p>
+    </div>
+    <div class="card">
+      <h3>🤖 OpenAI API</h3>
+      <p>text-embedding-ada-002 for embeddings. GPT-3.5-turbo for answer generation.</p>
+    </div>
+    <div class="card">
+      <h3>📄 PyPDF</h3>
+      <p>Pure-Python PDF text extraction. Handles multi-page documents with page labels.</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

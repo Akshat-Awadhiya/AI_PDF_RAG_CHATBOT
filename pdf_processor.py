@@ -6,7 +6,7 @@ Handles PDF text extraction and splitting into chunks.
 import io
 from typing import List
 from pypdf import PdfReader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
 class PDFProcessor:
